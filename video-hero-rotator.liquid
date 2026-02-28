@@ -1,16 +1,15 @@
-{%- comment -%}
-  SECTION: Video Hero Rotator (Optimizado)
-  - Carga SOLO el video activo (desktop o mobile)
-  - Lazy-init con IntersectionObserver
-  - Prefetch suave del próximo slide (solo viewport activo)
-  - CSS/JS a assets (cache + menos HTML)
-{%- endcomment -%}
-
 {%- assign slides = section.blocks | where: "type", "slide" -%}
 {%- if slides.size > 0 -%}
 
 {{ 'st4rt-hero-rotator.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'st4rt-hero-rotator.js' | asset_url }}" defer></script>
+
+{%- if section.settings.video_mobile != blank -%}
+  <link rel="preload" as="video" href="{{ section.settings.video_mobile }}" media="(max-width: 767px)" type="video/mp4">
+{%- endif -%}
+{%- if section.settings.video_desktop != blank -%}
+  <link rel="preload" as="video" href="{{ section.settings.video_desktop }}" media="(min-width: 768px)" type="video/mp4">
+{%- endif -%}
 
 <section
   class="st4rt-hero"
@@ -20,40 +19,44 @@
   data-autoplay="{{ section.settings.autoplay }}"
   data-loop="{{ section.settings.loop }}"
   style="
+    --st4rt-hero-min-h-m: {{ section.settings.hero_height_mobile }}vh;
+    --st4rt-hero-min-h-d: {{ section.settings.hero_height_desktop }}vh;
+
     --st4rt-overlay-alpha: {{ section.settings.overlay_darkness | divided_by: 100.0 }};
-    --st4rt-overlay-padding: {{ section.settings.overlay_padding }}px;
+    --st4rt-overlay-px-m: {{ section.settings.overlay_padding_x_mobile }}px;
+    --st4rt-overlay-py-m: {{ section.settings.overlay_padding_y_mobile }}px;
+    --st4rt-overlay-px-d: {{ section.settings.overlay_padding_x_desktop }}px;
+    --st4rt-overlay-py-d: {{ section.settings.overlay_padding_y_desktop }}px;
+
     --st4rt-content-max: {{ section.settings.content_max_width }}px;
     --st4rt-content-v: {{ section.settings.content_vertical_align }};
     --st4rt-content-h: {{ section.settings.content_horizontal_align }};
     --st4rt-text-align: {{ section.settings.text_align }};
 
-    --st4rt-c1: {{ section.settings.color_word_1 }};
-    --st4rt-c2: {{ section.settings.color_word_2 }};
+    --st4rt-font-family: {{ section.settings.font_family }};
 
-    --st4rt-outline-w: {{ section.settings.outline_width }}px;
-    --st4rt-outline-c: {{ section.settings.outline_color }};
-    --st4rt-outline-fill-hover: {{ section.settings.outline_fill_hover }};
+    --st4rt-kicker-color: {{ section.settings.kicker_color }};
+    --st4rt-kicker-size-m: {{ section.settings.kicker_size_mobile }}px;
+    --st4rt-kicker-size-d: {{ section.settings.kicker_size_desktop }}px;
+    --st4rt-kicker-ls: {{ section.settings.kicker_letter_spacing }}px;
+    --st4rt-kicker-transform: {{ section.settings.kicker_transform }};
+    --st4rt-kicker-mb: {{ section.settings.kicker_margin_bottom }}px;
 
-    --st4rt-accent: {{ section.settings.accent_color }};
+    --st4rt-title-color: {{ section.settings.title_color }};
+    --st4rt-title-size-m: {{ section.settings.title_size_mobile }}px;
+    --st4rt-title-size-d: {{ section.settings.title_size_desktop }}px;
+    --st4rt-title-weight: {{ section.settings.title_weight }};
+    --st4rt-title-ls: {{ section.settings.title_letter_spacing }}px;
+    --st4rt-title-transform: {{ section.settings.title_transform }};
+    --st4rt-title-mb: {{ section.settings.title_margin_bottom }}px;
 
-    --st4rt-heading-font: {{ section.settings.heading_font_family }};
-    --st4rt-button-font: {{ section.settings.button_font_family }};
-
-    --st4rt-h1-color: {{ section.settings.h1_color }};
-    --st4rt-h1-size-d: {{ section.settings.h1_size_desktop }}px;
-    --st4rt-h1-size-m: {{ section.settings.h1_size_mobile }}px;
-    --st4rt-h1-weight: {{ section.settings.h1_weight }};
-    --st4rt-h1-ls: {{ section.settings.h1_letter_spacing }}px;
-    --st4rt-h1-transform: {{ section.settings.h1_transform }};
-    --st4rt-h1-mb: {{ section.settings.h1_margin_bottom }}px;
-
-    --st4rt-h2-color: {{ section.settings.h2_color }};
-    --st4rt-h2-size-d: {{ section.settings.h2_size_desktop }}px;
-    --st4rt-h2-size-m: {{ section.settings.h2_size_mobile }}px;
-    --st4rt-h2-weight: {{ section.settings.h2_weight }};
-    --st4rt-h2-ls: {{ section.settings.h2_letter_spacing }}px;
-    --st4rt-h2-transform: {{ section.settings.h2_transform }};
-    --st4rt-h2-mb: {{ section.settings.h2_margin_bottom }}px;
+    --st4rt-subtitle-color: {{ section.settings.subtitle_color }};
+    --st4rt-subtitle-size-m: {{ section.settings.subtitle_size_mobile }}px;
+    --st4rt-subtitle-size-d: {{ section.settings.subtitle_size_desktop }}px;
+    --st4rt-subtitle-weight: {{ section.settings.subtitle_weight }};
+    --st4rt-subtitle-ls: {{ section.settings.subtitle_letter_spacing }}px;
+    --st4rt-subtitle-transform: {{ section.settings.subtitle_transform }};
+    --st4rt-subtitle-mb: {{ section.settings.subtitle_margin_bottom }}px;
 
     --st4rt-btn-bg: {{ section.settings.button_bg_color }};
     --st4rt-btn-tx: {{ section.settings.button_text_color }};
@@ -61,44 +64,44 @@
     --st4rt-btn-bg-h: {{ section.settings.button_bg_hover }};
     --st4rt-btn-tx-h: {{ section.settings.button_text_hover }};
     --st4rt-btn-bd-h: {{ section.settings.button_border_hover }};
-    --st4rt-btn-fs-d: {{ section.settings.button_font_size_desktop }}px;
     --st4rt-btn-fs-m: {{ section.settings.button_font_size_mobile }}px;
+    --st4rt-btn-fs-d: {{ section.settings.button_font_size_desktop }}px;
     --st4rt-btn-fw: {{ section.settings.button_font_weight }};
     --st4rt-btn-bw: {{ section.settings.button_border_width }}px;
     --st4rt-btn-r: {{ section.settings.button_radius }}px;
-    --st4rt-btn-px: {{ section.settings.button_padding_x }}px;
-    --st4rt-btn-py: {{ section.settings.button_padding_y }}px;
+    --st4rt-btn-px-m: {{ section.settings.button_padding_x_mobile }}px;
+    --st4rt-btn-py-m: {{ section.settings.button_padding_y_mobile }}px;
+    --st4rt-btn-px-d: {{ section.settings.button_padding_x_desktop }}px;
+    --st4rt-btn-py-d: {{ section.settings.button_padding_y_desktop }}px;
     --st4rt-btn-ls: {{ section.settings.button_letter_spacing }}px;
     --st4rt-btn-transform: {{ section.settings.button_transform }};
   "
 >
   <div class="st4rt-hero__media">
-    <!-- Desktop (NO src inicial) -->
     <video
-      class="st4rt-hide-mobile"
       muted
       playsinline
+      autoplay
       loop
-      preload="none"
+      preload="auto"
       aria-hidden="true"
-    ></video>
-
-    <!-- Mobile (NO src inicial) -->
-    <video
-      class="st4rt-hide-desktop"
-      muted
-      playsinline
-      loop
-      preload="none"
-      aria-hidden="true"
-    ></video>
+      {% if section.settings.poster_image != blank %}poster="{{ section.settings.poster_image | image_url: width: 2000 }}"{% endif %}
+    >
+      {%- if section.settings.video_mobile != blank -%}
+        <source src="{{ section.settings.video_mobile }}" media="(max-width: 767px)" type="video/mp4">
+      {%- endif -%}
+      {%- if section.settings.video_desktop != blank -%}
+        <source src="{{ section.settings.video_desktop }}" media="(min-width: 768px)" type="video/mp4">
+      {%- endif -%}
+    </video>
   </div>
 
   <div class="st4rt-hero__overlay" aria-hidden="false">
-    <div class="st4rt-hero__content">
-      <div class="st4rt-hero__h1" data-h1></div>
-      <div class="st4rt-hero__h2" data-h2></div>
-      <a class="st4rt-hero__button" data-btn style="display:none;"></a>
+    <div class="st4rt-hero__content" aria-live="polite">
+      <div class="st4rt-hero__kicker" data-kicker></div>
+      <div class="st4rt-hero__title" data-title></div>
+      <div class="st4rt-hero__subtitle" data-subtitle></div>
+      <a class="st4rt-hero__button is-hidden" data-btn></a>
     </div>
   </div>
 
@@ -106,10 +109,9 @@
     [
       {%- for block in slides -%}
         {
-          "desktop_video": {{ block.settings.desktop_video | json }},
-          "mobile_video": {{ block.settings.mobile_video | json }},
-          "h1": {{ block.settings.h1 | json }},
-          "h2": {{ block.settings.h2 | json }},
+          "kicker": {{ block.settings.kicker | json }},
+          "title": {{ block.settings.title | json }},
+          "subtitle": {{ block.settings.subtitle | json }},
           "button_text": {{ block.settings.button_text | json }},
           "button_url": {{ block.settings.button_url | json }},
           "duration_ms": {{ block.settings.duration_seconds | times: 1000 | json }}
@@ -127,14 +129,20 @@
   "tag": "section",
   "class": "st4rt-video-hero-rotator",
   "settings": [
+    { "type": "header", "content": "Video de fondo (único)" },
+    { "type": "url", "id": "video_desktop", "label": "Video desktop URL" },
+    { "type": "url", "id": "video_mobile", "label": "Video mobile URL (opcional)" },
+    { "type": "image_picker", "id": "poster_image", "label": "Poster (opcional)" },
+
     { "type": "header", "content": "Comportamiento" },
     { "type": "checkbox", "id": "autoplay", "label": "Rotación automática", "default": true },
     { "type": "checkbox", "id": "loop", "label": "Repetir al final", "default": true },
 
-    { "type": "header", "content": "Overlay" },
-    { "type": "range", "id": "overlay_darkness", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Oscurecer overlay", "default": 45 },
-    { "type": "range", "id": "overlay_padding", "min": 10, "max": 80, "step": 2, "unit": "px", "label": "Padding overlay", "default": 30 },
-    { "type": "range", "id": "content_max_width", "min": 320, "max": 1200, "step": 10, "unit": "px", "label": "Ancho máximo del contenido", "default": 720 },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "hero_height_mobile", "min": 40, "max": 100, "step": 1, "unit": "vh", "label": "Alto mobile", "default": 72 },
+    { "type": "range", "id": "hero_height_desktop", "min": 40, "max": 100, "step": 1, "unit": "vh", "label": "Alto desktop", "default": 82 },
+    { "type": "range", "id": "overlay_darkness", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Oscurecer overlay", "default": 40 },
+    { "type": "range", "id": "content_max_width", "min": 320, "max": 1400, "step": 10, "unit": "px", "label": "Ancho máximo del contenido", "default": 760 },
 
     { "type": "select", "id": "content_vertical_align", "label": "Alineación vertical", "default": "center", "options": [
       { "value": "flex-start", "label": "Arriba" },
@@ -152,43 +160,48 @@
       { "value": "right", "label": "Derecha" }
     ]},
 
-    { "type": "header", "content": "Colores especiales" },
-    { "type": "color", "id": "color_word_1", "label": "Color clase .c1", "default": "#D8F213" },
-    { "type": "color", "id": "color_word_2", "label": "Color clase .c2", "default": "#E4F2AE" },
+    { "type": "range", "id": "overlay_padding_x_mobile", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Padding X mobile", "default": 16 },
+    { "type": "range", "id": "overlay_padding_y_mobile", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Padding Y mobile", "default": 20 },
+    { "type": "range", "id": "overlay_padding_x_desktop", "min": 0, "max": 140, "step": 1, "unit": "px", "label": "Padding X desktop", "default": 30 },
+    { "type": "range", "id": "overlay_padding_y_desktop", "min": 0, "max": 140, "step": 1, "unit": "px", "label": "Padding Y desktop", "default": 30 },
 
-    { "type": "header", "content": "Outline" },
-    { "type": "range", "id": "outline_width", "min": 0, "max": 6, "step": 1, "unit": "px", "label": "Grosor del borde", "default": 2 },
-    { "type": "color", "id": "outline_color", "label": "Color del borde", "default": "#FFFFFF" },
-    { "type": "color", "id": "outline_fill_hover", "label": "Relleno en hover", "default": "#D8F213" },
-    { "type": "color", "id": "accent_color", "label": "Color acento", "default": "#D8F213" },
+    { "type": "header", "content": "Tipografía global" },
+    { "type": "text", "id": "font_family", "label": "Font family", "default": "'Bebas Neue', sans-serif" },
 
-    { "type": "header", "content": "Tipografías" },
-    { "type": "text", "id": "heading_font_family", "label": "Font family headings", "default": "inherit" },
-    { "type": "text", "id": "button_font_family", "label": "Font family botón", "default": "inherit" },
-
-    { "type": "header", "content": "H1" },
-    { "type": "color", "id": "h1_color", "label": "Color H1", "default": "#F2F2F2" },
-    { "type": "range", "id": "h1_size_desktop", "min": 24, "max": 90, "step": 1, "unit": "px", "label": "Tamaño desktop", "default": 56 },
-    { "type": "range", "id": "h1_size_mobile", "min": 18, "max": 56, "step": 1, "unit": "px", "label": "Tamaño mobile", "default": 34 },
-    { "type": "range", "id": "h1_weight", "min": 100, "max": 900, "step": 100, "label": "Peso", "default": 700 },
-    { "type": "range", "id": "h1_letter_spacing", "min": -2, "max": 8, "step": 1, "unit": "px", "label": "Letter spacing", "default": 0 },
-    { "type": "select", "id": "h1_transform", "label": "Transform", "default": "none", "options": [
+    { "type": "header", "content": "Kicker" },
+    { "type": "color", "id": "kicker_color", "label": "Color", "default": "#D8F213" },
+    { "type": "range", "id": "kicker_size_mobile", "min": 10, "max": 36, "step": 1, "unit": "px", "label": "Tamaño mobile", "default": 14 },
+    { "type": "range", "id": "kicker_size_desktop", "min": 10, "max": 52, "step": 1, "unit": "px", "label": "Tamaño desktop", "default": 16 },
+    { "type": "range", "id": "kicker_letter_spacing", "min": -2, "max": 10, "step": 1, "unit": "px", "label": "Letter spacing", "default": 1 },
+    { "type": "select", "id": "kicker_transform", "label": "Transform", "default": "uppercase", "options": [
       { "value": "none", "label": "Normal" },
       { "value": "uppercase", "label": "Mayúsculas" }
     ]},
-    { "type": "range", "id": "h1_margin_bottom", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Margen inferior", "default": 10 },
+    { "type": "range", "id": "kicker_margin_bottom", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Margen inferior", "default": 8 },
 
-    { "type": "header", "content": "H2" },
-    { "type": "color", "id": "h2_color", "label": "Color H2", "default": "#F2F2F2" },
-    { "type": "range", "id": "h2_size_desktop", "min": 12, "max": 40, "step": 1, "unit": "px", "label": "Tamaño desktop", "default": 18 },
-    { "type": "range", "id": "h2_size_mobile", "min": 12, "max": 30, "step": 1, "unit": "px", "label": "Tamaño mobile", "default": 16 },
-    { "type": "range", "id": "h2_weight", "min": 100, "max": 900, "step": 100, "label": "Peso", "default": 400 },
-    { "type": "range", "id": "h2_letter_spacing", "min": -2, "max": 8, "step": 1, "unit": "px", "label": "Letter spacing", "default": 0 },
-    { "type": "select", "id": "h2_transform", "label": "Transform", "default": "none", "options": [
+    { "type": "header", "content": "Título" },
+    { "type": "color", "id": "title_color", "label": "Color", "default": "#FFFFFF" },
+    { "type": "range", "id": "title_size_mobile", "min": 18, "max": 90, "step": 1, "unit": "px", "label": "Tamaño mobile", "default": 42 },
+    { "type": "range", "id": "title_size_desktop", "min": 18, "max": 140, "step": 1, "unit": "px", "label": "Tamaño desktop", "default": 64 },
+    { "type": "range", "id": "title_weight", "min": 100, "max": 900, "step": 100, "label": "Peso", "default": 400 },
+    { "type": "range", "id": "title_letter_spacing", "min": -2, "max": 10, "step": 1, "unit": "px", "label": "Letter spacing", "default": 0 },
+    { "type": "select", "id": "title_transform", "label": "Transform", "default": "uppercase", "options": [
       { "value": "none", "label": "Normal" },
       { "value": "uppercase", "label": "Mayúsculas" }
     ]},
-    { "type": "range", "id": "h2_margin_bottom", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Margen inferior", "default": 18 },
+    { "type": "range", "id": "title_margin_bottom", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Margen inferior", "default": 10 },
+
+    { "type": "header", "content": "Subtítulo" },
+    { "type": "color", "id": "subtitle_color", "label": "Color", "default": "#F2F2F2" },
+    { "type": "range", "id": "subtitle_size_mobile", "min": 12, "max": 40, "step": 1, "unit": "px", "label": "Tamaño mobile", "default": 18 },
+    { "type": "range", "id": "subtitle_size_desktop", "min": 12, "max": 56, "step": 1, "unit": "px", "label": "Tamaño desktop", "default": 20 },
+    { "type": "range", "id": "subtitle_weight", "min": 100, "max": 900, "step": 100, "label": "Peso", "default": 400 },
+    { "type": "range", "id": "subtitle_letter_spacing", "min": -2, "max": 10, "step": 1, "unit": "px", "label": "Letter spacing", "default": 0 },
+    { "type": "select", "id": "subtitle_transform", "label": "Transform", "default": "none", "options": [
+      { "value": "none", "label": "Normal" },
+      { "value": "uppercase", "label": "Mayúsculas" }
+    ]},
+    { "type": "range", "id": "subtitle_margin_bottom", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Margen inferior", "default": 18 },
 
     { "type": "header", "content": "Botón" },
     { "type": "color", "id": "button_bg_color", "label": "Fondo", "default": "#D8F213" },
@@ -197,14 +210,16 @@
     { "type": "color", "id": "button_bg_hover", "label": "Fondo hover", "default": "#E4F2AE" },
     { "type": "color", "id": "button_text_hover", "label": "Texto hover", "default": "#0B0D10" },
     { "type": "color", "id": "button_border_hover", "label": "Borde hover", "default": "#E4F2AE" },
-    { "type": "range", "id": "button_font_size_desktop", "min": 10, "max": 30, "step": 1, "unit": "px", "label": "Tamaño desktop", "default": 16 },
-    { "type": "range", "id": "button_font_size_mobile", "min": 10, "max": 24, "step": 1, "unit": "px", "label": "Tamaño mobile", "default": 15 },
+    { "type": "range", "id": "button_font_size_mobile", "min": 10, "max": 30, "step": 1, "unit": "px", "label": "Tamaño mobile", "default": 15 },
+    { "type": "range", "id": "button_font_size_desktop", "min": 10, "max": 36, "step": 1, "unit": "px", "label": "Tamaño desktop", "default": 16 },
     { "type": "range", "id": "button_font_weight", "min": 100, "max": 900, "step": 100, "label": "Peso", "default": 700 },
     { "type": "range", "id": "button_border_width", "min": 0, "max": 6, "step": 1, "unit": "px", "label": "Borde", "default": 2 },
-    { "type": "range", "id": "button_radius", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Radio", "default": 12 },
-    { "type": "range", "id": "button_padding_x", "min": 8, "max": 44, "step": 1, "unit": "px", "label": "Padding X", "default": 22 },
-    { "type": "range", "id": "button_padding_y", "min": 6, "max": 30, "step": 1, "unit": "px", "label": "Padding Y", "default": 12 },
-    { "type": "range", "id": "button_letter_spacing", "min": -2, "max": 8, "step": 1, "unit": "px", "label": "Letter spacing", "default": 0 },
+    { "type": "range", "id": "button_radius", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Radio", "default": 10 },
+    { "type": "range", "id": "button_padding_x_mobile", "min": 6, "max": 44, "step": 1, "unit": "px", "label": "Padding X mobile", "default": 20 },
+    { "type": "range", "id": "button_padding_y_mobile", "min": 6, "max": 30, "step": 1, "unit": "px", "label": "Padding Y mobile", "default": 12 },
+    { "type": "range", "id": "button_padding_x_desktop", "min": 6, "max": 60, "step": 1, "unit": "px", "label": "Padding X desktop", "default": 22 },
+    { "type": "range", "id": "button_padding_y_desktop", "min": 6, "max": 36, "step": 1, "unit": "px", "label": "Padding Y desktop", "default": 12 },
+    { "type": "range", "id": "button_letter_spacing", "min": -2, "max": 10, "step": 1, "unit": "px", "label": "Letter spacing", "default": 0 },
     { "type": "select", "id": "button_transform", "label": "Transform", "default": "uppercase", "options": [
       { "value": "none", "label": "Normal" },
       { "value": "uppercase", "label": "Mayúsculas" }
@@ -215,12 +230,11 @@
       "type": "slide",
       "name": "Slide",
       "settings": [
-        { "type": "url", "id": "desktop_video", "label": "Video Desktop URL" },
-        { "type": "url", "id": "mobile_video", "label": "Video Mobile URL" },
-        { "type": "richtext", "id": "h1", "label": "H1" },
-        { "type": "richtext", "id": "h2", "label": "H2" },
-        { "type": "text", "id": "button_text", "label": "Texto botón" },
-        { "type": "url", "id": "button_url", "label": "URL botón" },
+        { "type": "richtext", "id": "kicker", "label": "Kicker (opcional)" },
+        { "type": "richtext", "id": "title", "label": "Título (opcional)" },
+        { "type": "richtext", "id": "subtitle", "label": "Subtítulo (opcional)" },
+        { "type": "text", "id": "button_text", "label": "Texto botón (opcional)" },
+        { "type": "url", "id": "button_url", "label": "URL botón (opcional)" },
         { "type": "range", "id": "duration_seconds", "min": 2, "max": 60, "step": 1, "unit": "s", "label": "Duración", "default": 6 }
       ]
     }
