@@ -95,7 +95,7 @@
 }
 
 /* button */
-.st4rt-hero__button {
+.st4rt-hero__button:not(.st4rt-carrusel-productos__button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -115,7 +115,7 @@
   transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
 }
 
-.st4rt-hero__button:hover {
+.st4rt-hero__button:not(.st4rt-carrusel-productos__button):hover {
   background: var(--st4rt-btn-bg-h, #E4F2AE);
   color: var(--st4rt-btn-tx-h, #0B0D10);
   border-color: var(--st4rt-btn-bd-h, #E4F2AE);
@@ -123,7 +123,7 @@
 }
 
 @media (min-width: 768px) {
-  .st4rt-hero__button { font-size: var(--st4rt-btn-fs-d, 16px); }
+  .st4rt-hero__button:not(.st4rt-carrusel-productos__button) { font-size: var(--st4rt-btn-fs-d, 16px); }
 }
 
 /* fade transition */
@@ -155,7 +155,7 @@
 
 /* reduce motion */
 @media (prefers-reduced-motion: reduce) {
-  .st4rt-hero__button { transition: none; }
+  .st4rt-hero__button:not(.st4rt-carrusel-productos__button) { transition: none; }
   .st4rt-hero.is-anim-in .st4rt-hero__content [data-h1],
   .st4rt-hero.is-anim-in .st4rt-hero__content [data-h2],
   .st4rt-hero.is-anim-in .st4rt-hero__content [data-btn] {
